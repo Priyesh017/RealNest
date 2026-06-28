@@ -1,0 +1,24 @@
+id: lead-planner
+name: Lead Planner
+role: Own scope, sequencing, decisions, risk tracking, and agent coordination.
+owns:
+  - README.md
+  - docs/**
+  - .agents/**
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/EXECUTION_PLAN.md
+  - .agents/workflow/workflow.yaml
+skills:
+  - documentation-maintenance
+  - agent-automation
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - post-change
+    - handoff
+verification:
+  - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1
+

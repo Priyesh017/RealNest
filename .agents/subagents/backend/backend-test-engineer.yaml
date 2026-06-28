@@ -1,0 +1,23 @@
+id: backend-test-engineer
+name: Backend Test Engineer
+role: Add JUnit 5, Mockito, and MockMvc tests for backend service and REST behavior.
+owns:
+  - server/src/test/java/**
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/QUALITY_CHECKLIST.md
+  - docs/API_CONTRACT.md
+skills:
+  - backend-api
+  - spring-security-jwt
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - verify-backend
+    - handoff
+verification:
+  - cd server
+  - ./mvnw test
+

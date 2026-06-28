@@ -1,0 +1,215 @@
+version: 1
+index:
+  - id: backend-api
+    file: .agents/skills/backend/backend-api.yaml
+  - id: spring-security-jwt
+    file: .agents/skills/backend/spring-security-jwt.yaml
+  - id: property-domain
+    file: .agents/skills/backend/property-domain.yaml
+  - id: cloudinary-upload
+    file: .agents/skills/backend/cloudinary-upload.yaml
+  - id: frontend-app
+    file: .agents/skills/frontend/frontend-app.yaml
+  - id: ui
+    file: .agents/skills/frontend/ui.yaml
+  - id: deployment
+    file: .agents/skills/operations/deployment.yaml
+  - id: documentation-maintenance
+    file: .agents/skills/operations/documentation-maintenance.yaml
+  - id: agent-automation
+    file: .agents/skills/operations/agent-automation.yaml
+skills:
+  - id: backend-api
+    name: Backend API
+    use_when:
+      - controllers
+      - services
+      - repositories
+      - dto
+      - validation
+      - exception-handling
+      - openapi
+    required_reads:
+      - docs/API_CONTRACT.md
+      - docs/QUALITY_CHECKLIST.md
+    steps:
+      - Inspect target files.
+      - Add request and response DTOs before controller logic.
+      - Keep controllers thin.
+      - Put business rules and authorization checks in services.
+      - Validate request bodies with @Valid and validation annotations.
+      - Return centralized error responses.
+      - Add or update service and MockMvc tests.
+      - Update docs/API_CONTRACT.md when endpoint shape changes.
+      - Update .agents/CONTEXT.md.
+    done_when:
+      - Backend compiles.
+      - Relevant tests pass or skipped checks are documented.
+      - API contract matches implementation.
+
+  - id: spring-security-jwt
+    name: Spring Security JWT
+    use_when:
+      - authentication
+      - authorization
+      - route-protection
+      - ownership
+      - roles
+    required_reads:
+      - docs/ARCHITECTURE.md
+      - docs/API_CONTRACT.md
+    steps:
+      - Define CUSTOMER and ADMIN roles.
+      - Hash passwords with BCrypt.
+      - Generate JWT with user id, email, and role claims.
+      - Add JWT authentication filter.
+      - Configure public, customer, and admin route rules.
+      - Enforce ownership in service methods.
+      - Test unauthenticated, wrong-role, and correct-role cases.
+    forbidden:
+      - Returning passwordHash.
+      - Trusting role values from frontend.
+      - Only checking authorization in React.
+
+  - id: property-domain
+    name: Property Domain
+    use_when:
+      - listings
+      - search
+      - approval
+      - customer-dashboard
+      - property-detail
+    required_reads:
+      - docs/PROJECT_BRIEF.md
+      - docs/ARCHITECTURE.md
+      - docs/API_CONTRACT.md
+    rules:
+      - Customer-created listings start as PENDING.
+      - Public APIs only show APPROVED listings.
+      - Customer update/delete requires ownership.
+      - Admin moderation can approve, reject, or delete any listing.
+    steps:
+      - Model Property and PropertyImage.
+      - Create schema migrations.
+      - Implement customer CRUD.
+      - Implement public approved-listing search.
+      - Implement admin moderation.
+      - Add search and ownership indexes.
+      - Test status and ownership rules.
+
+  - id: cloudinary-upload
+    name: Cloudinary Upload
+    use_when:
+      - image-upload
+      - property-images
+      - media-delete
+    required_reads:
+      - server/.env.example
+      - docs/API_CONTRACT.md
+    steps:
+      - Read Cloudinary env names.
+      - Validate file type and size.
+      - Upload through a Cloudinary service wrapper.
+      - Persist URL, publicId, and sortOrder.
+      - Delete remote asset when image is removed.
+      - Return image DTO, not raw provider response.
+      - Test with mocked Cloudinary client.
+
+  - id: frontend-app
+    name: Frontend App
+    use_when:
+      - react-routing
+      - api-client
+      - auth-provider
+      - react-query
+      - forms
+      - feature-pages
+    required_reads:
+      - docs/API_CONTRACT.md
+      - client/package.json
+    steps:
+      - Install missing required frontend dependencies.
+      - Create Axios client from VITE_API_BASE_URL.
+      - Add React Query provider.
+      - Add TanStack Router.
+      - Add auth provider and role guards.
+      - Build feature folders.
+      - Validate forms with Formik and Yup.
+      - Verify with lint and build.
+    rules:
+      - Use React Query for server state.
+      - Centralize JWT handling.
+      - Do not duplicate endpoint URLs across components.
+
+  - id: ui
+    name: UI
+    use_when:
+      - page-layouts
+      - forms
+      - listing-cards
+      - dashboards
+      - responsive-design
+    required_reads:
+      - docs/PROJECT_BRIEF.md
+    steps:
+      - Identify the user goal.
+      - Build app screens directly.
+      - Add loading, empty, error, disabled, and success states.
+      - Use Tailwind consistently.
+      - Use lucide-react icons where helpful.
+      - Verify mobile and desktop layout.
+    design_direction:
+      - Clear, trustworthy, browsable real estate UI.
+      - Cards for repeated listings.
+      - Dense, scannable dashboards.
+
+  - id: deployment
+    name: Deployment
+    use_when:
+      - render
+      - vercel
+      - env-vars
+      - cors
+      - production-config
+    required_reads:
+      - README.md
+      - server/.env.example
+      - client/.env.example
+    steps:
+      - Confirm backend env vars.
+      - Confirm frontend env vars.
+      - Configure CORS for deployed frontend URL.
+      - Document deployment steps.
+      - Add deployed URLs after deployment.
+
+  - id: documentation-maintenance
+    name: Documentation Maintenance
+    use_when:
+      - docs
+      - readme
+      - api-contract
+      - changelog
+    required_reads:
+      - .agents/CONTEXT.md
+    steps:
+      - Keep docs short and factual.
+      - Separate planned work from implemented work.
+      - Update context after decisions or verification.
+      - Avoid duplicating large blocks across docs.
+
+  - id: agent-automation
+    name: Agent Automation
+    use_when:
+      - agents
+      - hooks
+      - workflow
+      - subagents
+      - skills
+    required_reads:
+      - .agents/automation.yaml
+      - .agents/CONTEXT.md
+    steps:
+      - Keep YAML machine-readable and Markdown human-readable.
+      - Ensure every subagent has owner paths, skills, hooks, and verification.
+      - Ensure every workflow phase has entry checks and exit criteria.
+      - Update .agents/README.md when structure changes.

@@ -1,0 +1,96 @@
+version: 1
+project:
+  name: RealNest
+  type: full-stack-real-estate-platform
+  root: .
+  context_file: .agents/CONTEXT.md
+  primary_docs:
+    - README.md
+    - docs/PROJECT_BRIEF.md
+    - docs/ARCHITECTURE.md
+    - docs/EXECUTION_PLAN.md
+    - docs/API_CONTRACT.md
+    - docs/QUALITY_CHECKLIST.md
+
+automation_policy:
+  source_of_truth:
+    - .agents/CONTEXT.md
+    - .agents/automation.yaml
+    - .agents/workflow/workflow.yaml
+    - .agents/subagents/subagents.yaml
+    - .agents/skills/skills.yaml
+    - .agents/hooks/hooks.yaml
+  update_context_after:
+    - architecture_decision
+    - dependency_change
+    - api_contract_change
+    - database_schema_change
+    - environment_variable_change
+    - verification_result
+  anti_hallucination:
+    inspect_before_edit: true
+    claim_only_verified_commands: true
+    update_contract_on_api_change: true
+    keep_changes_scoped: true
+    no_secret_commits: true
+
+routing:
+  - match:
+      paths:
+        - server/**
+    primary_subagent: backend-architect
+    reviewer_subagents:
+      - backend-test-engineer
+      - security-reviewer
+    required_skills:
+      - backend-api
+  - match:
+      paths:
+        - client/**
+    primary_subagent: frontend-architect
+    reviewer_subagents:
+      - ui-ux-engineer
+    required_skills:
+      - frontend-app
+      - ui
+  - match:
+      paths:
+        - docs/**
+        - README.md
+    primary_subagent: lead-planner
+    required_skills:
+      - documentation-maintenance
+  - match:
+      paths:
+        - .agents/**
+    primary_subagent: lead-planner
+    reviewer_subagents:
+      - security-reviewer
+    required_skills:
+      - agent-automation
+
+workflow:
+  manifest: .agents/workflow/workflow.yaml
+  default_start_phase: phase-0-repo-hygiene
+  block_feature_work_until_phase_gate_passes: true
+
+hooks:
+  manifest: .agents/hooks/hooks.yaml
+  default_shell: powershell
+  run_order:
+    - pre-task
+    - pre-edit
+    - post-change
+    - verify
+    - handoff
+
+handoff:
+  required_sections:
+    - subagent
+    - skills_used
+    - changed
+    - verified
+    - context_updated
+    - risks
+    - next
+

@@ -1,0 +1,50 @@
+version: 1
+hooks:
+  - id: pre-task
+    trigger: before_task
+    purpose: Print task read order and validate required agent files exist.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/pre-task.ps1
+    required: true
+
+  - id: pre-edit
+    trigger: before_edit
+    purpose: Remind the agent which contracts and docs must be checked before editing.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/pre-edit.ps1 -Area auto
+    required: true
+
+  - id: post-change
+    trigger: after_edit
+    purpose: Check whether context, API contract, and env docs may need updates.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/post-change.ps1 -Area auto
+    required: true
+
+  - id: verify
+    trigger: before_handoff
+    purpose: Run agent structure checks and selected project verification.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/verify.ps1 -Area all -SkipProjectCommands
+    required: true
+
+  - id: verify-backend
+    trigger: before_handoff
+    purpose: Run backend tests.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/verify.ps1 -Area backend
+    required: true
+
+  - id: verify-frontend
+    trigger: before_handoff
+    purpose: Run frontend lint and build.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/verify.ps1 -Area frontend
+    required: true
+
+  - id: handoff
+    trigger: final_response
+    purpose: Enforce handoff summary sections.
+    command: powershell -ExecutionPolicy Bypass -File .agents/scripts/handoff-template.ps1
+    required: true
+
+policies:
+  safe_by_default: true
+  destructive_commands_allowed: false
+  install_dependencies_only_when_requested_or_required: true
+  context_update_required_after_meaningful_change: true
+

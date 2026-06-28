@@ -1,0 +1,28 @@
+id: backend-api
+name: Backend API
+use_when:
+  - controllers
+  - services
+  - repositories
+  - dto
+  - validation
+  - exception-handling
+  - openapi
+required_reads:
+  - docs/API_CONTRACT.md
+  - docs/QUALITY_CHECKLIST.md
+steps:
+  - Inspect target files.
+  - Add request and response DTOs before controller logic.
+  - Keep controllers thin.
+  - Put business rules and authorization checks in services.
+  - Validate request bodies with @Valid and validation annotations.
+  - Return centralized error responses.
+  - Add or update service and MockMvc tests.
+  - Update docs/API_CONTRACT.md when endpoint shape changes.
+  - Update .agents/CONTEXT.md.
+done_when:
+  - Backend compiles.
+  - Relevant tests pass or skipped checks are documented.
+  - API contract matches implementation.
+

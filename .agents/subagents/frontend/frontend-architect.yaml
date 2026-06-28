@@ -1,0 +1,28 @@
+id: frontend-architect
+name: Frontend Architect
+role: Build React app structure, routing, server state, auth state, and feature pages.
+owns:
+  - client/src/**
+  - client/package.json
+  - client/vite.config.ts
+  - docs/API_CONTRACT.md
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/ARCHITECTURE.md
+  - docs/API_CONTRACT.md
+skills:
+  - frontend-app
+  - ui
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - post-change
+    - verify-frontend
+    - handoff
+verification:
+  - cd client
+  - npm run lint
+  - npm run build
+

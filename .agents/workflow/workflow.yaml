@@ -1,0 +1,197 @@
+version: 1
+workflow:
+  active_phase: phase-0-repo-hygiene
+  phases:
+    - id: phase-0-repo-hygiene
+      name: Repo Hygiene
+      owner: devops-engineer
+      allowed_subagents:
+        - lead-planner
+        - devops-engineer
+      entry_checks:
+        - .agents/CONTEXT.md exists
+        - server exists
+        - client exists
+      tasks:
+        - Add root ignore rules.
+        - Add env examples.
+        - Decide Spring Boot version strategy.
+        - Confirm dependency plan.
+      exit_criteria:
+        - Root .gitignore exists.
+        - server/.env.example exists.
+        - client/.env.example exists.
+        - Context documents current stack.
+      verification_hooks:
+        - pre-task
+        - verify
+
+    - id: phase-1-backend-foundation
+      name: Backend Foundation
+      owner: backend-architect
+      allowed_subagents:
+        - backend-architect
+        - backend-test-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-0-repo-hygiene exit criteria satisfied
+      tasks:
+        - Add backend dependencies.
+        - Configure local, test, and prod profiles.
+        - Configure PostgreSQL and Redis env usage.
+        - Add centralized exception handling.
+        - Add OpenAPI config.
+      exit_criteria:
+        - Backend starts locally.
+        - Swagger UI loads.
+        - Basic health or root endpoint works.
+      verification_hooks:
+        - verify-backend
+
+    - id: phase-2-auth-users
+      name: Auth And Users
+      owner: backend-architect
+      allowed_subagents:
+        - backend-architect
+        - backend-test-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-1-backend-foundation exit criteria satisfied
+      tasks:
+        - Implement User entity.
+        - Implement register, login, and me endpoints.
+        - Implement JWT service and filter.
+        - Add role-based route security.
+        - Add auth tests.
+      exit_criteria:
+        - Customer can register and log in.
+        - JWT can access /api/auth/me.
+        - Admin-only endpoint rejects customer tokens.
+      verification_hooks:
+        - verify-backend
+
+    - id: phase-3-property-domain
+      name: Property Domain
+      owner: backend-architect
+      allowed_subagents:
+        - backend-architect
+        - backend-test-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-2-auth-users exit criteria satisfied
+      tasks:
+        - Implement Property and PropertyImage entities.
+        - Implement customer CRUD.
+        - Implement ownership checks.
+        - Implement public approved search.
+        - Implement admin approve, reject, and delete.
+      exit_criteria:
+        - Customers manage owned listings.
+        - Public users see only approved listings.
+        - Admin can moderate all listings.
+      verification_hooks:
+        - verify-backend
+
+    - id: phase-4-uploads
+      name: Uploads
+      owner: backend-architect
+      allowed_subagents:
+        - backend-architect
+        - backend-test-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-3-property-domain exit criteria satisfied
+      tasks:
+        - Add Cloudinary config.
+        - Implement image upload and delete endpoints.
+        - Persist image metadata.
+        - Validate image size and type.
+      exit_criteria:
+        - Images upload and render from returned URLs.
+        - Invalid files fail with clear validation errors.
+      verification_hooks:
+        - verify-backend
+
+    - id: phase-5-frontend-foundation
+      name: Frontend Foundation
+      owner: frontend-architect
+      allowed_subagents:
+        - frontend-architect
+        - ui-ux-engineer
+      entry_checks:
+        - phase-2-auth-users exit criteria satisfied
+      tasks:
+        - Install frontend dependencies.
+        - Replace Vite demo UI.
+        - Add router, API client, query client, auth provider, and route guards.
+      exit_criteria:
+        - App routes load.
+        - Auth state is shared across protected routes.
+        - API errors are shown consistently.
+      verification_hooks:
+        - verify-frontend
+
+    - id: phase-6-customer-ui
+      name: Customer UI
+      owner: frontend-architect
+      allowed_subagents:
+        - frontend-architect
+        - ui-ux-engineer
+      entry_checks:
+        - phase-3-property-domain exit criteria satisfied
+        - phase-5-frontend-foundation exit criteria satisfied
+      tasks:
+        - Build register and login.
+        - Build listing search.
+        - Build property detail.
+        - Build customer dashboard.
+        - Build create and edit forms.
+      exit_criteria:
+        - Customer can complete the listing workflow from UI.
+      verification_hooks:
+        - verify-frontend
+
+    - id: phase-7-admin-ui
+      name: Admin UI
+      owner: frontend-architect
+      allowed_subagents:
+        - frontend-architect
+        - ui-ux-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-3-property-domain exit criteria satisfied
+        - phase-5-frontend-foundation exit criteria satisfied
+      tasks:
+        - Build admin dashboard.
+        - Build user management.
+        - Build listing moderation.
+        - Add role-aware navigation.
+      exit_criteria:
+        - Admin can manage users and listings from UI.
+      verification_hooks:
+        - verify-frontend
+
+    - id: phase-8-quality-deployment
+      name: Quality And Deployment
+      owner: devops-engineer
+      allowed_subagents:
+        - backend-test-engineer
+        - frontend-architect
+        - devops-engineer
+        - security-reviewer
+      entry_checks:
+        - phase-6-customer-ui exit criteria satisfied
+        - phase-7-admin-ui exit criteria satisfied
+      tasks:
+        - Run backend tests.
+        - Run frontend lint and build.
+        - Document Render deployment.
+        - Document Vercel deployment.
+      exit_criteria:
+        - Backend tests pass.
+        - Frontend build passes.
+        - Deployment docs complete.
+      verification_hooks:
+        - verify-backend
+        - verify-frontend
+

@@ -1,0 +1,24 @@
+id: spring-security-jwt
+name: Spring Security JWT
+use_when:
+  - authentication
+  - authorization
+  - route-protection
+  - ownership
+  - roles
+required_reads:
+  - docs/ARCHITECTURE.md
+  - docs/API_CONTRACT.md
+steps:
+  - Define CUSTOMER and ADMIN roles.
+  - Hash passwords with BCrypt.
+  - Generate JWT with user id, email, and role claims.
+  - Add JWT authentication filter.
+  - Configure public, customer, and admin route rules.
+  - Enforce ownership in service methods.
+  - Test unauthenticated, wrong-role, and correct-role cases.
+forbidden:
+  - Returning passwordHash.
+  - Trusting role values from frontend.
+  - Only checking authorization in React.
+

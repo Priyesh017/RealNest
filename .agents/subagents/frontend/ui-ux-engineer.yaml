@@ -1,0 +1,25 @@
+id: ui-ux-engineer
+name: UI/UX Engineer
+role: Make the app responsive, usable, accessible, and appropriate for real estate workflows.
+owns:
+  - client/src/components/**
+  - client/src/features/**
+  - client/src/index.css
+  - client/src/App.css
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/PROJECT_BRIEF.md
+  - .agents/skills/SKILLS.md
+skills:
+  - ui
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - verify-frontend
+    - handoff
+verification:
+  - cd client
+  - npm run build
+

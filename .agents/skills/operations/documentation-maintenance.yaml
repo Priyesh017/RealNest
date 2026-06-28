@@ -1,0 +1,15 @@
+id: documentation-maintenance
+name: Documentation Maintenance
+use_when:
+  - docs
+  - readme
+  - api-contract
+  - changelog
+required_reads:
+  - .agents/CONTEXT.md
+steps:
+  - Keep docs short and factual.
+  - Separate planned work from implemented work.
+  - Update context after decisions or verification.
+  - Avoid duplicating large blocks across docs.
+

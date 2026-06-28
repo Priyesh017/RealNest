@@ -1,0 +1,20 @@
+id: security-reviewer
+name: Security Reviewer
+role: Review auth, authorization, upload validation, CORS, and secret handling.
+owns:
+  - security-review-notes
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/QUALITY_CHECKLIST.md
+  - docs/API_CONTRACT.md
+skills:
+  - spring-security-jwt
+  - cloudinary-upload
+hooks:
+  before:
+    - pre-task
+  after:
+    - handoff
+verification:
+  - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1
+

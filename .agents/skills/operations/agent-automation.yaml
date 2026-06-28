@@ -1,0 +1,17 @@
+id: agent-automation
+name: Agent Automation
+use_when:
+  - agents
+  - hooks
+  - workflow
+  - subagents
+  - skills
+required_reads:
+  - .agents/automation.yaml
+  - .agents/CONTEXT.md
+steps:
+  - Keep YAML machine-readable and Markdown human-readable.
+  - Ensure every subagent has owner paths, skills, hooks, and verification.
+  - Ensure every workflow phase has entry checks and exit criteria.
+  - Update .agents/README.md when structure changes.
+

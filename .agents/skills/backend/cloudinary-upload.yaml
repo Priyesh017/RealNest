@@ -1,0 +1,18 @@
+id: cloudinary-upload
+name: Cloudinary Upload
+use_when:
+  - image-upload
+  - property-images
+  - media-delete
+required_reads:
+  - server/.env.example
+  - docs/API_CONTRACT.md
+steps:
+  - Read Cloudinary env names.
+  - Validate file type and size.
+  - Upload through a Cloudinary service wrapper.
+  - Persist URL, publicId, and sortOrder.
+  - Delete remote asset when image is removed.
+  - Return image DTO, not raw provider response.
+  - Test with mocked Cloudinary client.
+

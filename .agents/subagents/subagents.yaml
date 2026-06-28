@@ -1,0 +1,191 @@
+version: 1
+index:
+  - id: lead-planner
+    file: .agents/subagents/planning/lead-planner.yaml
+  - id: backend-architect
+    file: .agents/subagents/backend/backend-architect.yaml
+  - id: backend-test-engineer
+    file: .agents/subagents/backend/backend-test-engineer.yaml
+  - id: frontend-architect
+    file: .agents/subagents/frontend/frontend-architect.yaml
+  - id: ui-ux-engineer
+    file: .agents/subagents/frontend/ui-ux-engineer.yaml
+  - id: devops-engineer
+    file: .agents/subagents/operations/devops-engineer.yaml
+  - id: security-reviewer
+    file: .agents/subagents/operations/security-reviewer.yaml
+subagents:
+  - id: lead-planner
+    name: Lead Planner
+    role: Own scope, sequencing, decisions, risk tracking, and agent coordination.
+    owns:
+      - README.md
+      - docs/**
+      - .agents/**
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/EXECUTION_PLAN.md
+      - .agents/workflow/workflow.yaml
+    skills:
+      - documentation-maintenance
+      - agent-automation
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - post-change
+        - handoff
+    verification:
+      - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1
+
+  - id: backend-architect
+    name: Backend Architect
+    role: Build Spring Boot APIs, domain model, persistence, security boundaries, and API consistency.
+    owns:
+      - server/src/main/java/**
+      - server/src/main/resources/**
+      - server/pom.xml
+      - docs/API_CONTRACT.md
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/ARCHITECTURE.md
+      - docs/API_CONTRACT.md
+      - .agents/skills/skills.yaml
+    skills:
+      - backend-api
+      - spring-security-jwt
+      - property-domain
+      - cloudinary-upload
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - post-change
+        - verify-backend
+        - handoff
+    verification:
+      - cd server
+      - ./mvnw test
+
+  - id: backend-test-engineer
+    name: Backend Test Engineer
+    role: Add JUnit 5, Mockito, and MockMvc tests for backend service and REST behavior.
+    owns:
+      - server/src/test/java/**
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/QUALITY_CHECKLIST.md
+      - docs/API_CONTRACT.md
+    skills:
+      - backend-api
+      - spring-security-jwt
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - verify-backend
+        - handoff
+    verification:
+      - cd server
+      - ./mvnw test
+
+  - id: frontend-architect
+    name: Frontend Architect
+    role: Build React app structure, routing, server state, auth state, and feature pages.
+    owns:
+      - client/src/**
+      - client/package.json
+      - client/vite.config.ts
+      - docs/API_CONTRACT.md
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/ARCHITECTURE.md
+      - docs/API_CONTRACT.md
+    skills:
+      - frontend-app
+      - ui
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - post-change
+        - verify-frontend
+        - handoff
+    verification:
+      - cd client
+      - npm run lint
+      - npm run build
+
+  - id: ui-ux-engineer
+    name: UI/UX Engineer
+    role: Make the app responsive, usable, accessible, and appropriate for real estate workflows.
+    owns:
+      - client/src/components/**
+      - client/src/features/**
+      - client/src/index.css
+      - client/src/App.css
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/PROJECT_BRIEF.md
+      - .agents/skills/SKILLS.md
+    skills:
+      - ui
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - verify-frontend
+        - handoff
+    verification:
+      - cd client
+      - npm run build
+
+  - id: devops-engineer
+    name: DevOps Engineer
+    role: Make local setup and deployment reproducible.
+    owns:
+      - .gitignore
+      - server/.env.example
+      - client/.env.example
+      - server/compose.yaml
+      - README.md
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/EXECUTION_PLAN.md
+    skills:
+      - deployment
+    hooks:
+      before:
+        - pre-task
+        - pre-edit
+      after:
+        - post-change
+        - verify
+        - handoff
+    verification:
+      - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1
+
+  - id: security-reviewer
+    name: Security Reviewer
+    role: Review auth, authorization, upload validation, CORS, and secret handling.
+    owns:
+      - security-review-notes
+    reads_first:
+      - .agents/CONTEXT.md
+      - docs/QUALITY_CHECKLIST.md
+      - docs/API_CONTRACT.md
+    skills:
+      - spring-security-jwt
+      - cloudinary-upload
+    hooks:
+      before:
+        - pre-task
+      after:
+        - handoff
+    verification:
+      - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1

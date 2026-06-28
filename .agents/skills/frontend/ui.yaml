@@ -1,0 +1,22 @@
+id: ui
+name: UI
+use_when:
+  - page-layouts
+  - forms
+  - listing-cards
+  - dashboards
+  - responsive-design
+required_reads:
+  - docs/PROJECT_BRIEF.md
+steps:
+  - Identify the user goal.
+  - Build app screens directly.
+  - Add loading, empty, error, disabled, and success states.
+  - Use Tailwind consistently.
+  - Use lucide-react icons where helpful.
+  - Verify mobile and desktop layout.
+design_direction:
+  - Clear, trustworthy, browsable real estate UI.
+  - Cards for repeated listings.
+  - Dense, scannable dashboards.
+

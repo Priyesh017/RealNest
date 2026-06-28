@@ -1,0 +1,30 @@
+id: backend-architect
+name: Backend Architect
+role: Build Spring Boot APIs, domain model, persistence, security boundaries, and API consistency.
+owns:
+  - server/src/main/java/**
+  - server/src/main/resources/**
+  - server/pom.xml
+  - docs/API_CONTRACT.md
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/ARCHITECTURE.md
+  - docs/API_CONTRACT.md
+  - .agents/skills/skills.yaml
+skills:
+  - backend-api
+  - spring-security-jwt
+  - property-domain
+  - cloudinary-upload
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - post-change
+    - verify-backend
+    - handoff
+verification:
+  - cd server
+  - ./mvnw test
+

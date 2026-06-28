@@ -1,0 +1,25 @@
+id: devops-engineer
+name: DevOps Engineer
+role: Make local setup and deployment reproducible.
+owns:
+  - .gitignore
+  - server/.env.example
+  - client/.env.example
+  - server/compose.yaml
+  - README.md
+reads_first:
+  - .agents/CONTEXT.md
+  - docs/EXECUTION_PLAN.md
+skills:
+  - deployment
+hooks:
+  before:
+    - pre-task
+    - pre-edit
+  after:
+    - post-change
+    - verify
+    - handoff
+verification:
+  - powershell -ExecutionPolicy Bypass -File .agents/scripts/check-agent-files.ps1
+

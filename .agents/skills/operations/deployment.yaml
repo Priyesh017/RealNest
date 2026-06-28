@@ -1,0 +1,19 @@
+id: deployment
+name: Deployment
+use_when:
+  - render
+  - vercel
+  - env-vars
+  - cors
+  - production-config
+required_reads:
+  - README.md
+  - server/.env.example
+  - client/.env.example
+steps:
+  - Confirm backend env vars.
+  - Confirm frontend env vars.
+  - Configure CORS for deployed frontend URL.
+  - Document deployment steps.
+  - Add deployed URLs after deployment.
+

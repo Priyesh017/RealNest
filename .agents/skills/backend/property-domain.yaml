@@ -1,0 +1,26 @@
+id: property-domain
+name: Property Domain
+use_when:
+  - listings
+  - search
+  - approval
+  - customer-dashboard
+  - property-detail
+required_reads:
+  - docs/PROJECT_BRIEF.md
+  - docs/ARCHITECTURE.md
+  - docs/API_CONTRACT.md
+rules:
+  - Customer-created listings start as PENDING.
+  - Public APIs only show APPROVED listings.
+  - Customer update/delete requires ownership.
+  - Admin moderation can approve, reject, or delete any listing.
+steps:
+  - Model Property and PropertyImage.
+  - Create schema migrations.
+  - Implement customer CRUD.
+  - Implement public approved-listing search.
+  - Implement admin moderation.
+  - Add search and ownership indexes.
+  - Test status and ownership rules.
+
