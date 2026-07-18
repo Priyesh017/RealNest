@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -37,9 +36,11 @@ public class PropertyService {
     // ── Public ──────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "approved_properties", key = "{#params, #pageable}")
     public PageResponse<PropertySummaryResponse> getApprovedProperties(
             PropertySearchParams params, Pageable pageable) {
+        // No application-level cache here — rely on PostgreSQL indexes (V5 migration).
+        // A composite {params, pageable} cache key creates unbounded cache growth
+        // and requires full eviction on every write, making it net-negative.
         Specification<Property> spec = PropertySpecification.buildSearchSpec(params);
         Page<PropertySummaryResponse> page = propertyRepository.findAll(spec, pageable)
                 .map(this::toSummary);
@@ -49,7 +50,8 @@ public class PropertyService {
     @Transactional(readOnly = true)
     @Cacheable(value = "properties", key = "#id")
     public PropertyResponse getPropertyById(UUID id) {
-        Property property = propertyRepository.findById(id)
+        // findWithAssociationsById uses @EntityGraph to load images+owner in one query
+        Property property = propertyRepository.findWithAssociationsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
         if (property.getStatus() != PropertyStatus.APPROVED) {
             throw new ResourceNotFoundException("Property", id);
@@ -68,7 +70,6 @@ public class PropertyService {
     );
 
     @Transactional
-    @CacheEvict(value = "approved_properties", allEntries = true)
     public PropertyResponse createProperty(PropertyRequest request, UUID ownerId) {
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", ownerId));
@@ -121,10 +122,7 @@ public class PropertyService {
     }
 
     @Transactional
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#id"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#id")
     public PropertyResponse updateProperty(UUID id, PropertyRequest request, UUID requesterId) {
         Property property = propertyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
@@ -166,10 +164,7 @@ public class PropertyService {
     }
 
     @Transactional
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#id"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#id")
     public void deleteProperty(UUID id, UUID requesterId) {
         Property property = propertyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
@@ -192,12 +187,10 @@ public class PropertyService {
     // ── Admin ────────────────────────────────────────────────────────────────
 
     @Transactional
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#id"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#id")
     public PropertyResponse approveProperty(UUID id) {
-        Property property = propertyRepository.findById(id)
+        // findWithAssociationsById needed here so images.size() doesn't trigger a lazy N+1
+        Property property = propertyRepository.findWithAssociationsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
         
         // Enforce 5 images minimum
@@ -212,12 +205,9 @@ public class PropertyService {
     }
 
     @Transactional
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#id"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#id")
     public PropertyResponse rejectProperty(UUID id) {
-        Property property = propertyRepository.findById(id)
+        Property property = propertyRepository.findWithAssociationsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
         property.setStatus(PropertyStatus.REJECTED);
         property = propertyRepository.save(property);
@@ -226,10 +216,7 @@ public class PropertyService {
     }
 
     @Transactional
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#id"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#id")
     public void adminDeleteProperty(UUID id) {
         Property property = propertyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));

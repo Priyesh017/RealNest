@@ -18,5 +18,29 @@ export default defineConfig({
         changeOrigin: true,
       }
     }
-  }
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks: (id: string) => {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react';
+          }
+          if (id.includes('@tanstack/react-router') || id.includes('@tanstack/react-query')) {
+            return 'vendor-tanstack';
+          }
+          if (id.includes('lucide-react') || id.includes('radix-ui') || id.includes('@radix-ui')) {
+            return 'vendor-ui';
+          }
+          if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('/zod/')) {
+            return 'vendor-forms';
+          }
+          if (id.includes('node_modules/axios')) {
+            return 'vendor-axios';
+          }
+        },
+      },
+    },
+  },
 })
+

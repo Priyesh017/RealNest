@@ -12,10 +12,14 @@ import { AdminListingsPage } from '../features/admin/AdminListingsPage';
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { RequireAdmin } from '../features/auth/RequireAdmin';
 import { CartPage } from '../features/dashboard/CartPage';
+import { ErrorPage } from '../components/pages/ErrorPage';
+import { NotFoundPage } from '../components/pages/NotFoundPage';
 
 // Root Route - renders the AppShell wrapper
 const rootRoute = createRootRoute({
   component: AppShell,
+  errorComponent: ({ error, reset }) => <ErrorPage error={error as Error} reset={reset} />,
+  notFoundComponent: () => <NotFoundPage />,
 });
 
 export interface PropertySearch {

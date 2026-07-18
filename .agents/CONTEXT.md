@@ -166,3 +166,11 @@ This is the living source of truth for Antigravity agents. Keep it short, factua
    - **Native Dialogs vs. Styled Toasts**: Do NOT use native browser `alert()` in standard user interaction paths. Use the project's toast notification system (`import { toast } from '../../lib/toast'`) for user feedback, and keep `window.confirm` strictly for destructive actions like deleting or rejecting properties.
    - **Correct Module Imports**: Always check project `package.json` and existing modules before importing external packages (e.g., use `../../lib/toast` instead of assuming `sonner` is installed).
 
+### 2026-07-18 — MVP Stabilization & Performance Optimization
+
+- **Database Performance (N+1 Fixes)**: Overrode `PropertyRepository.findAll` and `findByOwner` with `@EntityGraph(attributePaths = {"images", "owner"})` to eager-load relationships, preventing N+1 queries during listing fetches. Updated `PropertySpecification` with `query.distinct(true)` to handle Cartesian product duplicate rows from join fetches.
+- **Cache Optimization**: Completely removed the volatile `@Cacheable("approved_properties")` which suffered from unbounded pagination growth and brute-force eviction on every write. Removed `allEntries = true` blanket cache evictions from `PropertyService` and `UploadController`. Retained direct `@Cacheable("properties", key="#id")` for high-throughput single-listing fetches.
+- **Admin Seeding Security**: Simplified `DataInitializer.java` to strictly create an admin only when the user row is entirely absent, eliminating brittle hardcoded string-matching constraints that broke on secondary deployments.
+- **Frontend Fallbacks & Cleanups**: Created global `ErrorPage.tsx` and `NotFoundPage.tsx` boundaries wrapped inside `createRootRoute` to prevent blank white screens on client-side exceptions or dead URLs.
+- **Frontend Payload Optimization**: Cleaned out dead `formik` and `yup` dependencies (14 redundant packages). Refactored `vite.config.ts` using `rolldownOptions.output.manualChunks` function grouping to slice the single monolithic 750KB application bundle into 6 parallel, cacheable vendor chunks (`vendor-react`, `vendor-tanstack`, `vendor-forms`, `vendor-ui`, `vendor-axios`).
+

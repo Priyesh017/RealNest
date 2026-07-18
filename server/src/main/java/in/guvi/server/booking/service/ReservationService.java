@@ -61,6 +61,10 @@ public class ReservationService {
             Property property = item.getProperty();
             User seller = property.getOwner();
 
+            if (reservationRepository.existsOverlappingApprovedReservation(property.getId(), item.getStartDate(), item.getEndDate(), null)) {
+                throw new BusinessException("Property '" + property.getTitle() + "' is already booked for the selected dates. Please remove it from your cart or change the dates.");
+            }
+
             Reservation reservation = Reservation.builder()
                     .order(order)
                     .property(property)
@@ -101,6 +105,10 @@ public class ReservationService {
 
         if (request.startDate().isBefore(LocalDate.now())) {
             throw new BusinessException("Reservation dates cannot be in the past.");
+        }
+
+        if (reservationRepository.existsOverlappingApprovedReservation(property.getId(), request.startDate(), request.endDate(), null)) {
+            throw new BusinessException("Property is already booked for these dates.");
         }
 
         // Create a single-item booking order
@@ -155,6 +163,14 @@ public class ReservationService {
 
         if (!reservation.getSeller().getId().equals(sellerId)) {
             throw new BusinessException("You do not own the property for this reservation.");
+        }
+
+        if (reservationRepository.existsOverlappingApprovedReservation(
+                reservation.getProperty().getId(), 
+                reservation.getStartDate(), 
+                reservation.getEndDate(), 
+                reservation.getId())) {
+            throw new BusinessException("Cannot approve: An approved reservation already exists for these dates.");
         }
 
         reservation.setStatus("APPROVED");

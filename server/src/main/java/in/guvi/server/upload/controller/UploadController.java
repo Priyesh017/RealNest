@@ -33,10 +33,7 @@ public class UploadController {
     private final PropertyRepository propertyRepository;
 
     @PostMapping
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#propertyId"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#propertyId")
     public ResponseEntity<ApiResponse<ImageUploadResponse>> uploadImage(
             @PathVariable("id") UUID propertyId,
             @RequestParam("file") MultipartFile file,
@@ -82,10 +79,7 @@ public class UploadController {
     }
 
     @DeleteMapping("/{imageId}")
-    @Caching(evict = {
-        @CacheEvict(value = "properties", key = "#propertyId"),
-        @CacheEvict(value = "approved_properties", allEntries = true)
-    })
+    @CacheEvict(value = "properties", key = "#propertyId")
     public ResponseEntity<ApiResponse<Void>> deleteImage(
             @PathVariable("id") UUID propertyId,
             @PathVariable("imageId") UUID imageId,

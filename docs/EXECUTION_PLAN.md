@@ -44,3 +44,9 @@
 - **Automated QA Review**: Comprehensive static and runtime code review of all 15 UI feature modules.
 - **Bug Fixes Verified**: Resolved login redirect race condition, fixed rent price filter preset ranges, replaced native alert dialogs with custom toast notifications, and added rejection confirmation guards.
 - **Full Production Build Verification**: 30/30 backend JUnit/MockMvc tests passing cleanly (`BUILD SUCCESS`); frontend production build (`npm run build`) passing with 428 modules and 0 compilation errors.
+
+## Phase 9: MVP Stabilization & Optimization — [COMPLETED ✅]
+- **N+1 Query Elimination**: Eliminated massive N+1 redundant database queries on listing pages by overriding `findAll` and `findByOwner` with `@EntityGraph` mappings and `distinct` filtering.
+- **Cache Integrity**: Stripped out volatile, high-invalidation-rate pagination caching while retaining focused singleton lookups, preventing memory thrashing.
+- **Frontend Fallbacks**: Designed and wired global React Error Boundaries and 404 pages directly into the TanStack router to gracefully catch all edge cases.
+- **Bundle Optimization**: Stripped dead legacy form libraries and implemented explicit chunk splitting in `vite.config.ts`, fracturing the 750KB app monolith into 6 parallel, highly cacheable vendor chunks.

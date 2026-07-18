@@ -32,7 +32,7 @@ Build a production-minded real estate platform for listing, browsing, approving,
 - Property CRUD with strict ownership validation and multi-image Cloudinary upload (minimum 5 images required for approval).
 - Online holding deposit reservation system with shopping cart and seller approval workflow.
 - Advanced search with hierarchical Indian state/city picker, price range presets, and keyword filtering.
-- Enterprise modular React architecture with TanStack Router, React Query v5, Axios, Tailwind CSS v4, and custom toast notifications.
+- Enterprise modular React architecture with TanStack Router, React Query v5, Axios, React Hook Form, Zod, Tailwind CSS v4, and custom toast notifications.
 - OpenAPI/Swagger documentation (`/swagger-ui.html`).
 - Comprehensive backend automated test suite (JUnit 5, Mockito, MockMvc).
 

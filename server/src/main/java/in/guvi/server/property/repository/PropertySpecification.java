@@ -52,11 +52,18 @@ public class PropertySpecification {
     }
 
     public static Specification<Property> buildSearchSpec(PropertySearchParams params) {
-        return Specification.where(hasStatus(PropertyStatus.APPROVED))
-                .and(hasType(params.type()))
-                .and(hasLocation(params.location()))
-                .and(hasPriceMin(params.minPrice()))
-                .and(hasPriceMax(params.maxPrice()))
-                .and(hasKeyword(params.keyword()));
+        return (root, query, cb) -> {
+            // Ensure distinct results when JPA fetches the images collection via EntityGraph
+            if (query != null) {
+                query.distinct(true);
+            }
+            return Specification.where(hasStatus(PropertyStatus.APPROVED))
+                    .and(hasType(params.type()))
+                    .and(hasLocation(params.location()))
+                    .and(hasPriceMin(params.minPrice()))
+                    .and(hasPriceMax(params.maxPrice()))
+                    .and(hasKeyword(params.keyword()))
+                    .toPredicate(root, query, cb);
+        };
     }
 }

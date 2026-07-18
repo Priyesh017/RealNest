@@ -12,7 +12,9 @@ import java.util.UUID;
 
 @Repository
 public interface CartItemRepository extends JpaRepository<CartItem, UUID> {
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"property", "property.images", "property.owner"})
     List<CartItem> findByCustomerOrderByCreatedAtDesc(User customer);
+    
     Optional<CartItem> findByCustomerAndProperty(User customer, Property property);
     void deleteByCustomer(User customer);
 }

@@ -33,17 +33,9 @@ public class DataInitializer implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         userRepository.findByEmailIgnoreCase(adminEmail).ifPresentOrElse(
-                admin -> {
-                    if ("PLACEHOLDER_REPLACED_AT_STARTUP".equals(admin.getPasswordHash())) {
-                        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
-                        userRepository.save(admin);
-                        log.info("Admin password initialized for: {}", adminEmail);
-                    } else {
-                        log.debug("Admin user already initialized: {}", adminEmail);
-                    }
-                },
+                admin -> log.debug("Admin user already exists: {}", adminEmail),
                 () -> {
-                    // Admin user doesn't exist — create it
+                    // Admin user doesn't exist — create it (fresh deploy or wiped DB)
                     User admin = User.builder()
                             .name(adminName)
                             .email(adminEmail.toLowerCase())

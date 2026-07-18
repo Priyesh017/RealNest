@@ -32,7 +32,7 @@ export function HeroBanner({
   totalElements,
 }: HeroBannerProps) {
   return (
-    <section className="relative bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#111827] text-white py-16 md:py-24 overflow-hidden text-center">
+    <section className="relative bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#111827] text-white pt-[12%] pb-16 md:pb-24 overflow-hidden text-center">
       {/* Decorative glow blobs */}
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#FF385C]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-16 w-[400px] h-[400px] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />

@@ -18,7 +18,7 @@
 - **Routing**: TanStack Router with type-safe search param validation and route guards.
 - **Server State**: React Query v5 for caching and optimistic updates.
 - **HTTP Client**: Axios with automatic token refresh queue interceptors.
-- **Forms & Validation**: Formik, React Hook Form, Yup, Zod.
+- **Forms & Validation**: React Hook Form, Zod.
 - **Styling**: Tailwind CSS v4 with custom dark-mode Stitch design token system.
 
 ## Backend Package Structure

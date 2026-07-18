@@ -45,11 +45,14 @@ class UserServiceTest {
 
     @Test
     void approveSellerRegistration_Success() {
+        UUID adminId = UUID.randomUUID();
+        User admin = User.builder().id(adminId).role(Role.ADMIN).build();
+        when(userRepository.findById(adminId)).thenReturn(Optional.of(admin));
         when(userRepository.findById(pendingUserId)).thenReturn(Optional.of(pendingSeller));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserUpdateRequest request = new UserUpdateRequest("Pending Seller Dave", "dave@example.com", "SELLER", "APPROVED");
-        var updated = userService.updateUser(pendingUserId, request, pendingUserId);
+        var updated = userService.updateUser(pendingUserId, request, adminId);
 
         assertEquals("SELLER", updated.role());
         assertEquals("APPROVED", updated.status());
@@ -58,11 +61,14 @@ class UserServiceTest {
 
     @Test
     void rejectSellerRegistration_Success() {
+        UUID adminId = UUID.randomUUID();
+        User admin = User.builder().id(adminId).role(Role.ADMIN).build();
+        when(userRepository.findById(adminId)).thenReturn(Optional.of(admin));
         when(userRepository.findById(pendingUserId)).thenReturn(Optional.of(pendingSeller));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         UserUpdateRequest request = new UserUpdateRequest("Pending Seller Dave", "dave@example.com", "CUSTOMER", "REJECTED");
-        var updated = userService.updateUser(pendingUserId, request, pendingUserId);
+        var updated = userService.updateUser(pendingUserId, request, adminId);
 
         assertEquals("CUSTOMER", updated.role());
         assertEquals("REJECTED", updated.status());

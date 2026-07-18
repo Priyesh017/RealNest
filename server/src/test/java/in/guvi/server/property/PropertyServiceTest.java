@@ -50,6 +50,7 @@ class PropertyServiceTest {
     @BeforeEach
     void setUp() {
         UUID ownerId = UUID.randomUUID();
+        propertyId = UUID.randomUUID(); // must be assigned before property is built
         owner = User.builder()
                 .id(ownerId)
                 .name("Owner")
@@ -161,7 +162,8 @@ class PropertyServiceTest {
 
     @Test
     void approveProperty_changesStatusToApproved() {
-        when(propertyRepository.findById(propertyId)).thenReturn(Optional.of(property));
+        // approveProperty now calls findWithAssociationsById (N+1 fix)
+        when(propertyRepository.findWithAssociationsById(propertyId)).thenReturn(Optional.of(property));
         when(propertyRepository.save(any(Property.class))).thenReturn(property);
 
         PropertyResponse response = propertyService.approveProperty(propertyId);
@@ -173,7 +175,8 @@ class PropertyServiceTest {
 
     @Test
     void getPropertyById_throwsNotFound_whenPending() {
-        when(propertyRepository.findById(propertyId)).thenReturn(Optional.of(property));
+        // getPropertyById now calls findWithAssociationsById (N+1 fix)
+        when(propertyRepository.findWithAssociationsById(propertyId)).thenReturn(Optional.of(property));
 
         assertThrows(ResourceNotFoundException.class, () -> propertyService.getPropertyById(propertyId));
     }
