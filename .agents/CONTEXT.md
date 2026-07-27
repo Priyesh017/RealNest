@@ -40,6 +40,7 @@ This is the living source of truth for Antigravity agents. Keep it short, factua
 - `docs/EXECUTION_PLAN.md`
 - `docs/API_CONTRACT.md`
 - `docs/QUALITY_CHECKLIST.md`
+- `admin_creation_guide.md`
 - `.agents/AGENTS.md`
 - `.agents/CONTEXT.md`
 - `.agents/hooks/HOOKS.md`
@@ -173,4 +174,9 @@ This is the living source of truth for Antigravity agents. Keep it short, factua
 - **Admin Seeding Security**: Simplified `DataInitializer.java` to strictly create an admin only when the user row is entirely absent, eliminating brittle hardcoded string-matching constraints that broke on secondary deployments.
 - **Frontend Fallbacks & Cleanups**: Created global `ErrorPage.tsx` and `NotFoundPage.tsx` boundaries wrapped inside `createRootRoute` to prevent blank white screens on client-side exceptions or dead URLs.
 - **Frontend Payload Optimization**: Cleaned out dead `formik` and `yup` dependencies (14 redundant packages). Refactored `vite.config.ts` using `rolldownOptions.output.manualChunks` function grouping to slice the single monolithic 750KB application bundle into 6 parallel, cacheable vendor chunks (`vendor-react`, `vendor-tanstack`, `vendor-forms`, `vendor-ui`, `vendor-axios`).
+
+### 2026-07-27 — Administration & Scripts
+
+- **Custom Admin Script**: Created a standalone Node.js script (`server/scripts/create-admin.js`) to dynamically inject new `ADMIN` users directly into the database. Script utilizes `bcryptjs` and `uuid` to generate fully Spring Security compliant credentials, bypassing API endpoint restrictions.
+- **Admin Guide**: Drafted `admin_creation_guide.md` with detailed instructions on executing the script against both local and production databases.
 

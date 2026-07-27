@@ -1,0 +1,14 @@
+{
+  "name": "realnest-admin-scripts",
+  "version": "1.0.0",
+  "description": "Scripts for RealNest Administration",
+  "private": true,
+  "scripts": {
+    "create-admin": "node create-admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "pg": "^8.11.3",
+    "uuid": "^9.0.1"
+  }
+}
